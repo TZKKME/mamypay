@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mamy Pay</title>
+  <style>
+    :root {
+      --main: #c62828;
+      --main-dark: #8e0000;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--main), var(--main-dark));
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .container { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .balance-label { font-size: 13px; color: var(--muted); }
+    .balance-num { font-size: 36px; font-weight: 800; margin: 4px 0 8px; }
+    .sub-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chore-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chore-btn:active { transform: scale(0.98); background: #fef2f2; }
+    .chore-title { font-weight: 700; font-size: 15px; }
+    .chore-pt { color: var(--main); font-weight: 700; font-size: 14px; }
+    .chore-manage-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .chore-manage-row input[type="text"] {
+      flex: 1;
+      margin-bottom: 0;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .chore-manage-row input[type="number"] {
+      width: 78px;
+      margin-bottom: 0;
+      padding: 8px 8px;
+      font-size: 13px;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mini-btn.danger { color: var(--main); border-color: #fecaca; background: #fef2f2; }
+    .study-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .study-meter { display: flex; gap: 6px; margin: 8px 0 12px; }
+    .meter-slot {
+      flex: 1;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px dashed #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .meter-slot.filled {
+      border-style: solid;
+      border-color: var(--main);
+      background: #fef2f2;
+      color: var(--main);
+    }
+    .stamps { display: flex; gap: 8px; margin: 12px 0; }
+    .stamp {
+      flex: 1;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px dashed #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .stamp.done {
+      border-style: solid;
+      border-color: var(--main);
+      background: #fee2e2;
+      color: var(--main);
+    }
+    .care-tasks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .care-task-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .care-task-btn.active {
+      border-color: var(--main);
+      background: #fef2f2;
+      color: var(--main);
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--main); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .history-item:last-child { border-bottom: 0; }
+    .plus { color: #15803d; font-weight: 700; }
+    .minus { color: var(--main); font-weight: 700; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 10;
+    }
+    nav button {
+      flex: 1;
+      background: none;
+      border: 0;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--main); font-weight: 700; background: #fef2f2; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      background: #fef2f2;
+      color: var(--main);
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .notice {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: var(--main-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="appTitle">Mamy Pay</h1>
+    <button class="icon-btn" type="button" onclick="openSettingsAuth()">設定</button>
+  </header>
+
+  <div class="container">
+    <div id="noticeBox" class="notice hidden"></div>
+
+    <div class="card">
+      <div class="balance-label">ポイント残高</div>
+      <div class="balance-num"><span id="points">0</span> pt</div>
+      <div class="sub-row">
+        <span>交換目安: <strong id="yenValue">0円</strong></span>
+        <span>100pt = 100円</span>
+      </div>
+    </div>
+
+    <section id="tab-earn">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-weight:700;">お手伝い <span class="badge">PIN承認制</span></div>
+          <button class="mini-btn" type="button" onclick="toggleChoreEditor()">編集・追加</button>
+        </div>
+        <div class="grid" id="choreList"></div>
+        <div id="choreEditor" class="hidden" style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">お手伝い項目の変更・削除</div>
+          <div id="choreManageList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-weight:700;">
+            <span id="kokonaTitleLabel">ここなのお世話スタンプ</span> <span class="badge">PIN承認制</span><span class="badge" id="kokonaBonusBadge">5個で50pt</span>
+          </div>
+          <button class="mini-btn" type="button" onclick="toggleKokonaEditor()">名前・pt編集</button>
+        </div>
+        <div id="kokonaEditor" class="hidden" style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
+          <div class="chore-manage-row">
+            <input type="text" id="kokonaTitleInput" placeholder="スタンプカード名" aria-label="ここなのお世話スタンプの名前">
+            <input type="number" id="kokonaBonusInput" min="0" placeholder="pt" aria-label="5個達成ボーナスポイント">
+            <button class="mini-btn" type="button" onclick="saveKokonaSettings()">保存</button>
+          </div>
+          <div style="font-size:13px; font-weight:700; margin:10px 0 6px;">お世話項目の編集・追加</div>
+          <div id="kokonaTaskManageList"></div>
+          <div class="chore-manage-row" style="margin-top:6px;">
+            <input type="text" id="newKokonaTaskInput" placeholder="新しいお世話項目を追加">
+            <button class="mini-btn" type="button" onclick="addKokonaTask()">追加</button>
+          </div>
+        </div>
+        <div class="stamps" id="stampRow"></div>
+        <div class="care-tasks" id="kokonaTaskList"></div>
+        <div id="kokonaOtherWrap" class="hidden">
+          <input type="text" id="kokonaOtherInput" placeholder="その他の世話内容を入力">
+        </div>
+        <button class="btn btn-primary" type="button" onclick="requestKokonaStamp()">PINを入力してスタンプを押す</button>
+      </div>
+
+      <div class="card">
+        <div class="study-head">
+          <div style="font-weight:700;">勉強で貯める <span class="badge">PIN承認制</span></div>
+          <div id="miniTestLabel" style="font-size:13px; font-weight:700; color:var(--main);">0 / 3 枚</div>
+        </div>
+        <div class="study-meter" id="miniTestMeter"></div>
+        <div class="grid" style="margin-bottom:8px;">
+          <button class="chore-btn" type="button" onclick="recordMiniTest()">
+            <span class="chore-title">小テスト満点</span>
+            <span class="chore-pt">3枚で 100 pt</span>
+          </button>
+          <button class="chore-btn" type="button" onclick="earnStudy('テスト満点', 100)">
+            <span class="chore-title">テスト満点</span>
+            <span class="chore-pt">+100 pt</span>
+          </button>
+        </div>
+        <button class="chore-btn" type="button" style="width:100%;" onclick="earnStudy('定期テスト平均点以上', state.regularTestPoints)">
+          <span class="chore-title">定期テスト平均点以上</span>
+          <span class="chore-pt" id="regularTestPtLabel">+300 pt</span>
+        </button>
+        <div class="chore-manage-row" style="margin-top:8px;">
+          <input type="number" id="regularTestPtInput" min="1" placeholder="定期テストpt" aria-label="定期テスト平均点以上のポイント">
+          <button class="mini-btn" type="button" onclick="saveRegularTestPoints()">pt変更</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:10px;">その他でためる（項目設定・達成で付与） <span class="badge">PIN承認制</span></div>
+        <div id="customPresetList" style="margin-bottom:12px;"></div>
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">新しい項目を登録</div>
+          <input type="text" id="presetTitleInput" placeholder="項目名（例: 漢字検定合格・読書感想文）">
+          <input type="number" id="presetPointsInput" placeholder="ポイント数（例: 100）" min="1">
+          <button class="btn btn-primary" onclick="addCustomPreset()">項目を保存</button>
+        </div>
+        <details>
+          <summary style="font-size:13px; color:var(--muted); cursor:pointer; font-weight:700;">1回限りの自由入力で追加</summary>
+          <div style="margin-top:10px;">
+            <input type="text" id="customReason" placeholder="例: テスト 90点">
+            <input type="number" id="customPoints" placeholder="ポイント数（例: 20）" min="1">
+            <button class="btn btn-secondary" type="button" onclick="addCustomPoints()">ポイントを追加</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tab-exchange" class="hidden">
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:10px;">おこづかい交換（100円刻み）</div>
+        <select id="exchangeAmount">
+          <option value="100">100円（100pt）</option>
+          <option value="200">200円（200pt）</option>
+          <option value="300">300円（300pt）</option>
+          <option value="400">400円（400pt）</option>
+          <option value="500">500円（500pt）</option>
+          <option value="600">600円（600pt）</option>
+          <option value="700">700円（700pt）</option>
+          <option value="800">800円（800pt）</option>
+          <option value="900">900円（900pt）</option>
+          <option value="1000">1000円（1000pt）</option>
+        </select>
+        <button class="btn btn-primary" type="button" onclick="exchangeYen()">交換する</button>
+      </div>
+    </section>
+
+    <section id="tab-history" class="hidden">
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:8px;">履歴</div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav>
+    <button id="nav-earn" class="active" type="button" onclick="switchTab('earn')">ためる</button>
+    <button id="nav-exchange" type="button" onclick="switchTab('exchange')">交換</button>
+    <button id="nav-history" type="button" onclick="switchTab('history')">履歴</button>
+  </nav>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <h3 id="pinTitle" style="margin-top:0;">保護者PINを入力</h3>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="4桁のPIN">
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" type="button" onclick="closePinModal()">キャンセル</button>
+        <button class="btn btn-primary" type="button" onclick="submitPin()">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">保護者設定</h3>
+      <label style="font-size:13px; color:var(--muted);">アプリ名</label>
+      <input type="text" id="settingAppTitle" placeholder="例: Mamy Pay">
+      <label style="font-size:13px; color:var(--muted);">ページの色</label>
+      <select id="settingTheme">
+        <option value="red">レッド（デフォルト）</option>
+        <option value="pink">さくらピンク</option>
+        <option value="blue">そらいろブルー</option>
+        <option value="mint">ミントグリーン</option>
+        <option value="purple">ラベンダーパープル</option>
+        <option value="amber">ハニーオレンジ</option>
+      </select>
+      <label style="font-size:13px; color:var(--muted);">表示名</label>
+      <input type="text" id="settingName">
+      <label style="font-size:13px; color:var(--muted);">新しいPIN（4桁）</label>
+      <input type="password" id="settingPin" inputmode="numeric" maxlength="4" placeholder="変更しない場合は空欄">
+      <label style="font-size:13px; color:var(--muted);">ここな5回達成ボーナス（pt）</label>
+      <input type="number" id="settingBonus" min="0">
+      <label style="font-size:13px; color:var(--muted);">残高手動調整（+/- pt）</label>
+      <input type="number" id="settingAdjust" placeholder="例: -50 または 50">
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button class="btn btn-secondary" type="button" onclick="closeSettingsModal()">閉じる</button>
+        <button class="btn btn-primary" type="button" onclick="saveSettings()">保存</button>
+      </div>
+      <button class="btn btn-secondary" type="button" style="color:var(--main);" onclick="resetAllData()">データを初期化</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'family_pay_stable_v1';
+    const DEFAULT_CHORES = [
+      { id: 'chore_1', label: '皿洗い', pt: 50 },
+      { id: 'chore_2', label: '洗濯物たたみ', pt: 30 },
+      { id: 'chore_3', label: '風呂洗い', pt: 30 },
+      { id: 'chore_4', label: '掃除', pt: 20 },
+      { id: 'chore_5', label: '靴を揃える', pt: 15 },
+      { id: 'chore_6', label: '料理の手伝い', pt: 30 }
+    ];
+    const KOKONA_TASKS = [
+      'ごはん',
+      'お水交換',
+      'お散歩',
+      'ペットシーツ交換等',
+      'ブラッシング',
+      'その他'
+    ];
+    const THEME_COLORS = {
+      red: { main: '#c62828', mainDark: '#8e0000', softBg: '#fef2f2', softBorder: '#fecaca' },
+      pink: { main: '#db2777', mainDark: '#9d174d', softBg: '#fdf2f8', softBorder: '#fbcfe8' },
+      blue: { main: '#2563eb', mainDark: '#1e40af', softBg: '#eff6ff', softBorder: '#bfdbfe' },
+      mint: { main: '#0d9488', mainDark: '#115e59', softBg: '#f0fdfa', softBorder: '#99f6e4' },
+      purple: { main: '#7c3aed', mainDark: '#5b21b6', softBg: '#f5f3ff', softBorder: '#ddd6fe' },
+      amber: { main: '#d97706', mainDark: '#92400e', softBg: '#fffbeb', softBorder: '#fde68a' }
+    };
+
+    const DEFAULT_STATE = {
+      appTitle: 'Mamy Pay',
+      theme: 'red',
+      name: '娘',
+      pin: '1234',
+      points: 0,
+      stamps: 0,
+      kokonaTitle: 'ここなのお世話スタンプ',
+      kokonaTasks: [...KOKONA_TASKS],
+      kokonaTask: 'ごはん',
+      miniTestCount: 0,
+      regularTestPoints: 300,
+      kokonaBonus: 50,
+      chores: DEFAULT_CHORES.map(c => ({ ...c })),
+      customPresets: [
+        { id: 'preset_1', title: '読書感想文を書き終える', points: 100 },
+        { id: 'preset_2', title: '習い事の発表がんばり', points: 80 }
+      ],
+      history: []
+    };
+    function showMessage(msg) {
+      showNotice(msg);
+    }
+
+    let state = null;
+    let pendingAction = null;
+    let noticeTimer = null;
+    let choreEditorOpen = false;
+    let kokonaEditorOpen = false;
+    let selectedKokonaTask = 'ごはん';
+    function normalizeChores(rawChores) {
+      if (!Array.isArray(rawChores) || rawChores.length === 0) {
+        return DEFAULT_CHORES.map(c => ({ ...c }));
+      }
+      return rawChores
+        .map((c, i) => ({
+          id: c && c.id ? String(c.id) : `chore_${i + 1}`,
+          label: c && typeof c.label === 'string' && c.label.trim() ? c.label.trim() : 'お手伝い',
+          pt: Math.max(1, parseInt(c && c.pt, 10) || 10)
+        }));
+    }
+
+    function normalizeKokonaTasks(rawTasks) {
+      const list = Array.isArray(rawTasks)
+        ? rawTasks.map(t => (typeof t === 'string' ? t.trim() : '')).filter(Boolean)
+        : [];
+      const base = list.length > 0 ? Array.from(new Set(list)) : [...KOKONA_TASKS];
+      if (!base.includes('その他')) base.push('その他');
+      return base;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            ...DEFAULT_STATE,
+            kokonaTasks: [...KOKONA_TASKS],
+            chores: DEFAULT_CHORES.map(c => ({ ...c })),
+            customPresets: DEFAULT_STATE.customPresets.map(p => ({ ...p })),
+            history: []
+          };
+        }
+        const parsed = JSON.parse(raw);
+        const normalizedTasks = normalizeKokonaTasks(parsed.kokonaTasks);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          appTitle: typeof parsed.appTitle === 'string' && parsed.appTitle.trim()
+            ? parsed.appTitle.trim()
+            : DEFAULT_STATE.appTitle,
+          theme: THEME_COLORS[parsed.theme] ? parsed.theme : DEFAULT_STATE.theme,
+          kokonaTitle: typeof parsed.kokonaTitle === 'string' && parsed.kokonaTitle.trim()
+            ? parsed.kokonaTitle.trim()
+            : DEFAULT_STATE.kokonaTitle,
+          kokonaTasks: normalizedTasks,
+          kokonaTask: normalizedTasks.includes(parsed.kokonaTask) ? parsed.kokonaTask : normalizedTasks[0],
+          kokonaBonus: Math.max(0, parseInt(parsed.kokonaBonus, 10) || 0),
+          regularTestPoints: Math.max(1, parseInt(parsed.regularTestPoints, 10) || DEFAULT_STATE.regularTestPoints),
+          chores: normalizeChores(parsed.chores),
+          customPresets: Array.isArray(parsed.customPresets)
+            ? parsed.customPresets
+            : DEFAULT_STATE.customPresets.map(p => ({ ...p })),
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch (e) {
+        return {
+          ...DEFAULT_STATE,
+          kokonaTasks: [...KOKONA_TASKS],
+          chores: DEFAULT_CHORES.map(c => ({ ...c })),
+          customPresets: DEFAULT_STATE.customPresets.map(p => ({ ...p })),
+          history: []
+        };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showNotice('保存に失敗しました');
+      }
+    }
+
+    function showNotice(msg) {
+      const box = document.getElementById('noticeBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function addHistory(label, delta) {
+      state.history.unshift({
+        label,
+        delta,
+        time: new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      });
+      state.history = state.history.slice(0, 50);
+    }
+
+    function render() {
+      const appTitle = (state.appTitle && state.appTitle.trim()) || DEFAULT_STATE.appTitle;
+      state.appTitle = appTitle;
+      document.title = appTitle;
+      const appTitleEl = document.getElementById('appTitle');
+      if (appTitleEl) appTitleEl.textContent = appTitle;
+
+      const themeKey = THEME_COLORS[state.theme] ? state.theme : DEFAULT_STATE.theme;
+      state.theme = themeKey;
+      const palette = THEME_COLORS[themeKey];
+      document.documentElement.style.setProperty('--main', palette.main);
+      document.documentElement.style.setProperty('--main-dark', palette.mainDark);
+
+      document.getElementById('points').textContent = state.points;
+      document.getElementById('yenValue').textContent = Math.floor(state.points / 100) * 100 + '円';
+
+      const choreList = document.getElementById('choreList');
+      choreList.innerHTML = '';
+      const chores = normalizeChores(state.chores);
+      state.chores = chores;
+      chores.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chore-btn';
+        if (idx === chores.length - 1 && chores.length % 2 === 1) {
+          btn.style.gridColumn = 'span 2';
+        }
+        btn.innerHTML = `<span class="chore-title">${escapeHtml(c.label)}</span><span class="chore-pt">+${c.pt} pt</span>`;
+        btn.onclick = () => {
+          openPinModal(`お手伝い承認: ${c.label}（PIN）`, () => {
+            state.points += c.pt;
+            addHistory(c.label, c.pt);
+            saveState();
+            render();
+            showNotice(`${c.label} +${c.pt}pt`);
+          });
+        };
+        choreList.appendChild(btn);
+      });
+      renderChoreEditor();
+
+      const count = Math.max(0, Math.min(2, state.miniTestCount));
+      const miniTestLabel = document.getElementById('miniTestLabel');
+      if (miniTestLabel) {
+        miniTestLabel.textContent = `${state.miniTestCount} / 3 枚`;
+      }
+      const meter = document.getElementById('miniTestMeter');
+      if (meter) {
+        meter.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const slot = document.createElement('div');
+          slot.className = 'meter-slot' + (i < count ? ' filled' : '');
+          slot.textContent = i < count ? '満点' : `${i + 1}枚目`;
+          meter.appendChild(slot);
+        }
+      }
+      const regPt = Math.max(1, parseInt(state.regularTestPoints, 10) || 300);
+      state.regularTestPoints = regPt;
+      const regLabel = document.getElementById('regularTestPtLabel');
+      if (regLabel) regLabel.textContent = `+${regPt} pt`;
+      const regInput = document.getElementById('regularTestPtInput');
+      if (regInput && document.activeElement !== regInput) regInput.value = regPt;
+
+      const stampRow = document.getElementById('stampRow');
+      stampRow.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const div = document.createElement('div');
+        div.className = 'stamp' + (i < state.stamps ? ' done' : '');
+        div.textContent = i < state.stamps ? '済' : (i + 1);
+        stampRow.appendChild(div);
+      }
+      renderKokonaMeta();
+      renderKokonaTasks();
+
+      renderCustomPresets();
+
+      const historyList = document.getElementById('historyList');
+      if (state.history.length === 0) {
+        historyList.innerHTML = '<div style="color:var(--muted); font-size:14px;">まだ履歴はありません</div>';
+      } else {
+        historyList.innerHTML = state.history.map(h => `
+          <div class="history-item">
+            <div>
+              <div>${escapeHtml(h.label)}</div>
+              <div style="font-size:12px; color:var(--muted);">${escapeHtml(h.time)}</div>
+            </div>
+            <div class="${h.delta >= 0 ? 'plus' : 'minus'}">${h.delta >= 0 ? '+' : ''}${h.delta} pt</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function toggleChoreEditor() {
+      choreEditorOpen = !choreEditorOpen;
+      document.getElementById('choreEditor').classList.toggle('hidden', !choreEditorOpen);
+      if (choreEditorOpen) renderChoreEditor();
+    }
+
+    function renderChoreEditor() {
+      const editor = document.getElementById('choreEditor');
+      const list = document.getElementById('choreManageList');
+      if (!editor || !list) return;
+      editor.classList.toggle('hidden', !choreEditorOpen);
+      if (!choreEditorOpen) return;
+
+      list.innerHTML = state.chores.map(c => `
+        <div class="chore-manage-row" data-chore-id="${escapeHtml(c.id)}">
+          <input type="text" class="edit-chore-label" value="${escapeHtml(c.label)}" aria-label="お手伝い名">
+          <input type="number" class="edit-chore-pt" value="${Number(c.pt)}" min="1" aria-label="ポイント">
+          <button class="mini-btn danger" type="button" onclick="deleteChore('${escapeHtml(c.id)}')">削除</button>
+        </div>
+      `).join('');
+    }
+
+    function collectChoreInputs() {
+      const rows = Array.from(document.querySelectorAll('#choreManageList .chore-manage-row'));
+      if (rows.length === 0) return state.chores;
+      return rows.map((row, i) => {
+        const id = row.getAttribute('data-chore-id') || `chore_${i + 1}`;
+        const label = (row.querySelector('.edit-chore-label')?.value || '').trim() || 'お手伝い';
+        const pt = Math.max(1, parseInt(row.querySelector('.edit-chore-pt')?.value, 10) || 1);
+        return { id, label, pt };
+      });
+    }
+
+    function saveChoreEdits() {
+      state.chores = collectChoreInputs();
+      saveState();
+      render();
+      showNotice('お手伝いの項目・ポイントを保存しました');
+    }
+
+    function addChore() {
+      const labelInput = document.getElementById('newChoreLabel');
+      const ptInput = document.getElementById('newChorePt');
+      const label = labelInput.value.trim();
+      const pt = parseInt(ptInput.value, 10);
+      if (!label) return showNotice('お手伝いの項目名を入力してください');
+      if (!pt || pt <= 0) return showNotice('1以上のポイントを入力してください');
+
+      state.chores = collectChoreInputs();
+      state.chores.push({
+        id: 'chore_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        label,
+        pt
+      });
+      labelInput.value = '';
+      ptInput.value = '';
+      saveState();
+      render();
+      showNotice(`「${label}（+${pt}pt）」を追加しました`);
+    }
+
+    function deleteChore(choreId) {
+      state.chores = collectChoreInputs().filter(c => c.id !== choreId);
+      if (state.chores.length === 0) {
+        state.chores = DEFAULT_CHORES.map(c => ({ ...c }));
+      }
+      saveState();
+      render();
+      showNotice('お手伝いを削除しました');
+    }
+
+    function renderCustomPresets() {
+      const list = document.getElementById('customPresetList');
+      if (!list) return;
+      if (!state.customPresets || state.customPresets.length === 0) {
+        list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:8px 0;">登録された項目はありません。下のフォームから追加してください。</div>';
+        return;
+      }
+      list.innerHTML = state.customPresets.map(preset => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(preset.title)}</div>
+            <div style="color:var(--main); font-weight:700; font-size:13px;">+${Number(preset.points)} pt</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="completeCustomPreset('${escapeHtml(preset.id)}')" style="border:0; border-radius:10px; background:var(--main); color:#fff; font-weight:700; font-size:13px; padding:8px 12px; cursor:pointer;">達成！</button>
+            <button type="button" onclick="deleteCustomPreset('${escapeHtml(preset.id)}')" aria-label="削除" style="border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--muted); font-weight:700; font-size:13px; padding:8px 10px; cursor:pointer;">削除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addCustomPreset() {
+      const titleInput = document.getElementById('presetTitleInput');
+      const pointsInput = document.getElementById('presetPointsInput');
+      const title = titleInput.value.trim();
+      const points = parseInt(pointsInput.value, 10);
+      if (!title) return showMessage('項目名を入力してください');
+      if (!points || points <= 0) return showMessage('1以上のポイントを入力してください');
+
+      state.customPresets.push({
+        id: 'preset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        points
+      });
+      titleInput.value = '';
+      pointsInput.value = '';
+      saveState();
+      render();
+      showMessage(`「${title}（+${points}pt）」を登録しました`);
+    }
+
+    function saveCustomPreset() {
+      addCustomPreset();
+    }
+
+    function completeCustomPreset(presetId) {
+      const preset = state.customPresets.find(p => p.id === presetId);
+      if (!preset) return;
+      const pts = Number(preset.points) || 0;
+      openPinModal(`達成承認: ${preset.title}（PIN）`, () => {
+        state.points += pts;
+        addHistory(preset.title, pts);
+        saveState();
+        render();
+        showMessage(`「${preset.title}」達成！ +${pts}pt`);
+      });
+    }
+
+    function addCustomPoints() {
+      const reasonInput = document.getElementById('customReason');
+      const pointsInput = document.getElementById('customPoints');
+      const reason = (reasonInput?.value || '').trim();
+      const pts = parseInt(pointsInput?.value, 10);
+      if (!reason) return showMessage('内容を入力してください');
+      if (!pts || pts <= 0) return showMessage('1以上のポイントを入力してください');
+
+      openPinModal(`自由入力承認: ${reason}（PIN）`, () => {
+        state.points += pts;
+        addHistory(reason, pts);
+        reasonInput.value = '';
+        pointsInput.value = '';
+        saveState();
+        render();
+        showMessage(`${reason} +${pts}pt`);
+      });
+    }
+
+    function deleteCustomPreset(presetId) {
+      state.customPresets = state.customPresets.filter(p => p.id !== presetId);
+      saveState();
+      render();
+      showMessage('項目を削除しました');
+    }
+
+    function switchTab(tab) {
+      ['earn', 'exchange', 'history'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function recordMiniTest() {
+      openPinModal('小テスト満点承認（PIN）', () => {
+        state.miniTestCount += 1;
+        if (state.miniTestCount >= 3) {
+          state.miniTestCount = 0;
+          state.points += 100;
+          addHistory('小テスト満点 3枚達成', 100);
+          showNotice('小テスト満点3枚達成！+100pt');
+        } else {
+          addHistory(`小テスト満点（${state.miniTestCount}/3枚目）`, 0);
+          showNotice(`小テスト満点を記録（${state.miniTestCount}/3枚目）`);
+        }
+        saveState();
+        render();
+      });
+    }
+
+    function earnStudy(label, pt) {
+      const amount = Math.max(1, parseInt(pt, 10) || 0);
+      openPinModal(`${label}承認（PIN）`, () => {
+        state.points += amount;
+        addHistory(label, amount);
+        saveState();
+        render();
+        showNotice(`${label} +${amount}pt`);
+      });
+    }
+
+    function openPinModal(title, callback) {
+      pendingAction = callback;
+      document.getElementById('pinTitle').textContent = title;
+      const input = document.getElementById('pinInput');
+      input.value = '';
+      document.getElementById('pinModal').classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePinModal() {
+      pendingAction = null;
+      document.getElementById('pinModal').classList.remove('open');
+    }
+
+    function submitPin() {
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered !== state.pin) {
+        showNotice('PINが違います');
+        return;
+      }
+      const action = pendingAction;
+      closePinModal();
+      if (typeof action === 'function') action();
+    }
+
+    function renderKokonaMeta() {
+      const title = (state.kokonaTitle && state.kokonaTitle.trim()) || DEFAULT_STATE.kokonaTitle;
+      const bonus = Math.max(0, parseInt(state.kokonaBonus, 10) || 0);
+      state.kokonaTitle = title;
+      state.kokonaBonus = bonus;
+      state.kokonaTasks = normalizeKokonaTasks(state.kokonaTasks);
+
+      const titleLabel = document.getElementById('kokonaTitleLabel');
+      if (titleLabel) titleLabel.textContent = title;
+      const bonusBadge = document.getElementById('kokonaBonusBadge');
+      if (bonusBadge) bonusBadge.textContent = `5個で${bonus}pt`;
+
+      const editor = document.getElementById('kokonaEditor');
+      if (editor) editor.classList.toggle('hidden', !kokonaEditorOpen);
+      if (kokonaEditorOpen) {
+        const titleInput = document.getElementById('kokonaTitleInput');
+        if (titleInput && document.activeElement !== titleInput) titleInput.value = title;
+        const bonusInput = document.getElementById('kokonaBonusInput');
+        if (bonusInput && document.activeElement !== bonusInput) bonusInput.value = bonus;
+        renderKokonaTaskEditor();
+      }
+    }
+
+    function renderKokonaTaskEditor() {
+      const list = document.getElementById('kokonaTaskManageList');
+      if (!list) return;
+      const tasks = normalizeKokonaTasks(state.kokonaTasks);
+      list.innerHTML = tasks.map((task, idx) => `
+        <div class="chore-manage-row" data-task-index="${idx}">
+          <input type="text" class="edit-kokona-task" value="${escapeHtml(task)}" aria-label="お世話項目">
+          ${task === 'その他'
+            ? '<span style="font-size:12px; color:var(--muted); padding:0 4px;">固定</span>'
+            : `<button class="mini-btn danger" type="button" onclick="deleteKokonaTask(${idx})">削除</button>`
+          }
+        </div>
+      `).join('');
+    }
+
+    function collectKokonaTaskInputs() {
+      const inputs = Array.from(document.querySelectorAll('#kokonaTaskManageList .edit-kokona-task'));
+      if (inputs.length === 0) return normalizeKokonaTasks(state.kokonaTasks);
+      const tasks = inputs.map(input => input.value.trim()).filter(Boolean);
+      return normalizeKokonaTasks(tasks);
+    }
+
+    function addKokonaTask() {
+      const input = document.getElementById('newKokonaTaskInput');
+      const nextTask = (input?.value || '').trim();
+      if (!nextTask) return showNotice('追加するお世話項目を入力してください');
+      const tasks = collectKokonaTaskInputs();
+      if (!tasks.includes(nextTask)) {
+        const otherIdx = tasks.indexOf('その他');
+        if (otherIdx >= 0) tasks.splice(otherIdx, 0, nextTask);
+        else tasks.push(nextTask);
+      }
+      state.kokonaTasks = normalizeKokonaTasks(tasks);
+      if (input) input.value = '';
+      saveState();
+      render();
+      showNotice(`「${nextTask}」を追加しました`);
+    }
+
+    function deleteKokonaTask(index) {
+      const current = collectKokonaTaskInputs();
+      const target = current[index];
+      if (!target || target === 'その他') return;
+      const filtered = current.filter((_, i) => i !== index);
+      state.kokonaTasks = normalizeKokonaTasks(filtered);
+      if (selectedKokonaTask === target) {
+        selectedKokonaTask = state.kokonaTasks[0] || 'その他';
+        state.kokonaTask = selectedKokonaTask;
+      }
+      saveState();
+      render();
+      showNotice(`「${target}」を削除しました`);
+    }
+
+    function toggleKokonaEditor() {
+      kokonaEditorOpen = !kokonaEditorOpen;
+      renderKokonaMeta();
+    }
+
+    function saveKokonaSettings() {
+      const titleInput = document.getElementById('kokonaTitleInput');
+      const bonusInput = document.getElementById('kokonaBonusInput');
+      const nextTitle = (titleInput?.value || '').trim();
+      const nextBonus = parseInt(bonusInput?.value, 10);
+
+      if (!nextTitle) return showNotice('スタンプカード名を入力してください');
+      if (Number.isNaN(nextBonus) || nextBonus < 0) {
+        return showNotice('0以上のボーナスポイントを入力してください');
+      }
+
+      state.kokonaTitle = nextTitle;
+      state.kokonaBonus = nextBonus;
+      const prevTasks = normalizeKokonaTasks(state.kokonaTasks);
+      const nextTasks = collectKokonaTaskInputs();
+      if (selectedKokonaTask !== 'その他') {
+        const prevIndex = prevTasks.indexOf(selectedKokonaTask);
+        if (prevIndex >= 0 && nextTasks[prevIndex]) {
+          selectedKokonaTask = nextTasks[prevIndex];
+        }
+      }
+      state.kokonaTasks = nextTasks;
+      if (!state.kokonaTasks.includes(selectedKokonaTask)) {
+        selectedKokonaTask = state.kokonaTasks[0] || 'その他';
+        state.kokonaTask = selectedKokonaTask;
+      }
+      saveState();
+      render();
+      showNotice(`「${nextTitle}」と世話項目を保存しました`);
+    }
+
+    function saveRegularTestPoints() {
+      const input = document.getElementById('regularTestPtInput');
+      const nextPt = parseInt(input?.value, 10);
+      if (!nextPt || nextPt <= 0) {
+        return showNotice('1以上のポイントを入力してください');
+      }
+      state.regularTestPoints = nextPt;
+      saveState();
+      render();
+      showNotice(`定期テスト平均点以上を +${nextPt}pt に変更しました`);
+    }
+
+    function renderKokonaTasks() {
+      const wrap = document.getElementById('kokonaTaskList');
+      const otherWrap = document.getElementById('kokonaOtherWrap');
+      if (!wrap) return;
+      const tasks = normalizeKokonaTasks(state.kokonaTasks);
+      state.kokonaTasks = tasks;
+      if (!tasks.includes(selectedKokonaTask)) {
+        selectedKokonaTask = tasks.includes(state.kokonaTask) ? state.kokonaTask : tasks[0];
+      }
+      wrap.innerHTML = tasks.map(task => `
+        <button type="button" class="care-task-btn ${selectedKokonaTask === task ? 'active' : ''}" onclick="selectKokonaTask('${escapeHtml(task)}')">
+          ${escapeHtml(task)}
+        </button>
+      `).join('');
+      if (otherWrap) {
+        otherWrap.classList.toggle('hidden', selectedKokonaTask !== 'その他');
+      }
+    }
+
+    function selectKokonaTask(task) {
+      const tasks = normalizeKokonaTasks(state.kokonaTasks);
+      selectedKokonaTask = tasks.includes(task) ? task : tasks[0];
+      state.kokonaTask = selectedKokonaTask;
+      saveState();
+      renderKokonaTasks();
+    }
+
+    function requestKokonaStamp() {
+      const otherInput = document.getElementById('kokonaOtherInput');
+      const otherText = (otherInput?.value || '').trim();
+      if (selectedKokonaTask === 'その他' && !otherText) {
+        showNotice('その他の世話内容を入力してください');
+        return;
+      }
+      const taskLabel = selectedKokonaTask === 'その他' ? `その他（${otherText}）` : selectedKokonaTask;
+      openPinModal(`ここなのお世話承認: ${taskLabel}（PIN）`, () => {
+        state.stamps += 1;
+        addHistory(`${state.kokonaTitle}: ${taskLabel}`, 0);
+        if (state.stamps >= 5) {
+          const bonus = Math.max(0, parseInt(state.kokonaBonus, 10) || 0);
+          state.stamps = 0;
+          state.points += bonus;
+          addHistory(`${state.kokonaTitle} 5個達成ボーナス`, bonus);
+          showNotice(`${taskLabel}で5個達成！+${bonus}pt`);
+        } else {
+          showNotice(`${taskLabel} スタンプ ${state.stamps}/5`);
+        }
+        if (otherInput) otherInput.value = '';
+        saveState();
+        render();
+      });
+    }
+
+    function exchangeYen() {
+      const yen = parseInt(document.getElementById('exchangeAmount').value, 10);
+      if (state.points < yen) {
+        showNotice('ポイントが足りません');
+        return;
+      }
+      openPinModal(`おこづかい交換 ${yen}円（PIN）`, () => {
+        state.points -= yen;
+        addHistory(`おこづかい交換（${yen}円）`, -yen);
+        saveState();
+        render();
+        showNotice(`${yen}円分を交換しました`);
+      });
+    }
+
+    function openSettingsAuth() {
+      openPinModal('保護者設定を開く（PIN）', () => {
+        document.getElementById('settingAppTitle').value = state.appTitle || DEFAULT_STATE.appTitle;
+        document.getElementById('settingTheme').value = THEME_COLORS[state.theme] ? state.theme : DEFAULT_STATE.theme;
+        document.getElementById('settingName').value = state.name;
+        document.getElementById('settingPin').value = '';
+        document.getElementById('settingBonus').value = state.kokonaBonus;
+        document.getElementById('settingAdjust').value = '';
+        document.getElementById('settingsModal').classList.add('open');
+      });
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function saveSettings() {
+      const appTitle = document.getElementById('settingAppTitle').value.trim();
+      const theme = document.getElementById('settingTheme').value;
+      const name = document.getElementById('settingName').value.trim();
+      const newPin = document.getElementById('settingPin').value.trim();
+      const bonus = parseInt(document.getElementById('settingBonus').value, 10);
+      const adjust = parseInt(document.getElementById('settingAdjust').value, 10);
+
+      if (appTitle) state.appTitle = appTitle;
+      if (THEME_COLORS[theme]) state.theme = theme;
+      if (name) state.name = name;
+      if (newPin) {
+        if (!/^\d{4}$/.test(newPin)) {
+          showNotice('PINは4桁の数字にしてください');
+          return;
+        }
+        state.pin = newPin;
+      }
+      if (!Number.isNaN(bonus) && bonus >= 0) state.kokonaBonus = bonus;
+      if (!Number.isNaN(adjust) && adjust !== 0) {
+        state.points = Math.max(0, state.points + adjust);
+        addHistory('保護者による残高調整', adjust);
+      }
+      saveState();
+      closeSettingsModal();
+      render();
+      showNotice('設定を保存しました');
+    }
+
+    function resetAllData() {
+      if (!confirm('残高・スタンプ・履歴をすべて初期化しますか？')) return;
+      state = {
+        ...DEFAULT_STATE,
+        kokonaTasks: [...KOKONA_TASKS],
+        chores: DEFAULT_CHORES.map(c => ({ ...c })),
+        customPresets: DEFAULT_STATE.customPresets.map(p => ({ ...p })),
+        history: []
+      };
+      saveState();
+      closeSettingsModal();
+      render();
+    }
+
+    state = loadState();
+    render();
+  </script>
+</body>
+</html>
